@@ -1,0 +1,5 @@
+CherryAVP — avp_afe_howling
+Copyright (c) 2026, sakumisu
+Apache License 2.0 (see apache-2.0.txt)
+https://github.com/cherry-embedded/CherryAVP/tree/9829ff858aa3a3a1fb6706d598f6ca658f4b4e6a
+Local changes: libc glue, streaming frames, KTV peak gating, longer analysis/hold and log interpolation.

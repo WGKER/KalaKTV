@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 自适应图标前景：话筒标志按 100 单位坐标画，缩放 0.72 并居中，整体落在中央 66dp 安全圆内 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="18" android:translateY="17.3" android:scaleX="0.72" android:scaleY="0.72">
+        <path android:fillColor="#F5F7FA" android:pathData="M31,29A19,19 0 0 1 69,29L69,45A19,19 0 0 1 31,45Z" />
+        <path android:fillColor="#0E1A2C" android:pathData="M45,27L45,47L62,37Z" />
+        <path android:strokeColor="#6DB4FF" android:strokeWidth="8" android:strokeLineCap="round" android:pathData="M20,44A30,30 0 0 0 80,44" />
+        <path android:strokeColor="#6DB4FF" android:strokeWidth="8" android:strokeLineCap="round" android:pathData="M50,74L50,86M36,88L64,88" />
+    </group>
+</vector>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b12">
+  <title>KalaKTV 手机点歌</title>
+  <link rel="stylesheet" href="/mobile/app.css">
+  <link rel="stylesheet" href="/mobile/logo.css">
+</head>
+<body>
+  <div id="offline" class="offline hidden"><span></span>连接中断，正在重新连接…</div>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark"><img src="/res/drawable-nodpi/ktv_logo.png" alt="KalaKTV"></div>
+        <div><h1>Kala<em>KTV</em></h1><p id="connection"><span></span>正在连接KalaKTV…</p></div>
+      </div>
+      <button id="themeToggle" class="theme-toggle" type="button">浅色</button>
+      <button id="queueBadge" class="queue-badge" data-page="queue"><b>0</b><span>已点歌曲</span></button>
+    </header>
+
+    <main>
+      <section id="remote" class="page active">
+        <article class="hero-card">
+          <div class="hero-glow"></div><div class="album"><div class="disc"><span>♪</span></div></div>
+          <div class="hero-copy"><div class="eyebrow"><span class="playing-dot"></span>正在播放</div><h2 id="nowTitle">暂无歌曲</h2><p id="nowSinger">请先点一首喜欢的歌</p><div class="sound-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        </article>
+
+        <a id="pairMic" class="glass-card" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M9 21h6"/></svg>
+          <span><b>手机当麦</b><small>正在获取电视地址…</small></span>
+          <span aria-hidden="true">›</span>
+        </a>
+        <div id="micInstall" class="hidden">
+          <a href="/phone/dl/kalaktv-mic.apk" download="kalaktv-mic.apk">下载安卓麦克风 APK</a>
+          <small>安装后回到这里，点「手机当麦」</small>
+        </div>
+        <div class="controls">
+          <button data-action="replay"><span class="control-icon">↻</span><span>重唱</span></button>
+          <button id="playButton" class="primary" data-action="pause"><span class="control-icon">Ⅱ</span><span>暂停</span></button>
+          <button data-action="next"><span class="control-icon">›|</span><span>切歌</span></button>
+        </div>
+
+        <article class="glass-card audio-panel">
+          <div class="panel-title"><div><span class="tiny-icon">♪</span><b>声音控制</b></div><small>即时生效</small></div>
+          <div class="seg"><button id="accompany" data-vocal="accompany"><span>伴</span>伴唱</button><button id="original" data-vocal="original"><span>原</span>原唱</button></div>
+          <div class="audio-row"><span><i class="volume-icon">♪</i>音乐音量</span><b><em id="musicValue">85</em>%</b><input id="musicVolume" type="range" min="0" max="100" value="85"></div>
+          <div class="audio-row mic-hw"><span><i class="volume-icon mic">●</i>麦克风音量</span><small>由功放/混音器硬件调节</small><input id="micVolume" type="range" min="0" max="100" value="70" disabled></div>
+        </article>
+
+        <article class="glass-card eq-panel">
+          <button type="button" class="panel-title eq-title" id="eqCollapse" aria-expanded="false">
+            <div><span class="tiny-icon">≡</span><b>均衡器</b></div>
+            <span class="eq-title-right"><small id="eqState">已关闭</small><i class="eq-chevron">▾</i></span>
+          </button>
+          <div id="eqBody" class="eq-body hidden">
+            <div class="seg eq-switch">
+              <button type="button" id="eqToggle">开启均衡器</button>
+              <button type="button" id="eqReset">恢复标准</button>
+            </div>
+            <div id="eqBands" class="eq-bands"></div>
+            <div id="eqPresets" class="eq-presets"></div>
+            <p class="eq-hint" id="eqHint">均衡器作用于本机播放输出，不改动系统音量</p>
+          </div>
+        </article>
+
+        <article class="next-card"><div class="next-number">02</div><div><small>下一首</small><b id="nextSong">队列为空</b></div><button data-page="queue">查看队列 <span>›</span></button></article>
+      </section>
+
+      <section id="search" class="page">
+        <div class="page-heading"><div><p>SONG LIBRARY</p><h2>想唱什么？</h2></div><span>海量本地曲库</span></div>
+        <div class="search-mode" role="group" aria-label="搜索方式">
+          <button type="button" data-search-mode="song" class="active">歌曲</button>
+          <button type="button" data-search-mode="singer">歌手</button>
+        </div>
+        <form id="searchForm" class="search-box"><span class="search-icon"></span><input id="query" autocomplete="off" placeholder="输入歌曲名或拼音"><button type="submit">搜索</button></form>
+        <div id="searchResultBlock" class="search-result-block hidden">
+          <div class="block-title"><h3 id="resultTitle">搜索结果</h3></div>
+          <p id="searchNotice" class="search-notice" aria-live="polite"></p>
+          <div id="results" aria-live="polite"></div><button id="more" class="more hidden">加载更多歌曲</button>
+        </div>
+        <div id="hot" class="hot-block">
+          <div class="block-title"><h3>热歌排行</h3><span id="hotSummary">正在加载…</span></div>
+          <div id="hotList" class="list ranking-list"></div>
+          <div class="rank-pager"><button id="hotPrev" type="button">上一页</button><b id="hotPage">第 1 页</b><button id="hotNext" type="button">下一页</button></div>
+        </div>
+      </section>
+
+      <section id="local" class="page">
+        <div class="page-heading"><div><p>LOCAL SONGS</p><h2>本地歌曲</h2></div><span id="localSummary">已推送到电视的歌</span></div>
+        <form id="localForm" class="search-box"><span class="search-icon"></span><input id="localQuery" autocomplete="off" placeholder="在本地歌曲中搜索"><button type="submit">搜索</button></form>
+        <div class="block-title"><h3>本地曲库</h3><span id="localCountLabel"></span></div>
+        <div id="localResults" class="list"></div>
+        <button id="localMore" class="more hidden">加载更多</button>
+      </section>
+
+      <section id="queue" class="page">
+        <div class="page-heading queue-heading"><div><p>PLAY QUEUE</p><h2>已点歌单</h2></div><span id="queueCount">0 首</span></div>
+        <div class="queue-tip"><span>i</span>置顶歌曲将排在当前歌曲之后</div><div id="queueList" class="list"></div>
+      </section>
+    </main>
+
+    <nav><button data-page="remote" class="active"><i class="nav-remote"></i><span>遥控</span></button><button data-page="search"><i class="nav-search"></i><span>搜歌</span></button><button data-page="local"><i class="nav-local"></i><span>本地</span></button><button data-page="queue"><i class="nav-queue"></i><span>已点</span><b id="navCount" class="hidden">0</b></button></nav>
+  </div>
+  <div id="toast"></div>
+  <script src="/mobile/app.js"></script>
+</body>
+</html>

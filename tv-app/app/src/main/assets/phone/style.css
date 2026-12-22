@@ -1,0 +1,291 @@
+/* KalaKTV 手机点歌页样式。
+   第一段原样取自 docs/design/ui-mockups-v4.html 的手机画板规则（.p 作用域，变量与类名不改）；
+   第二段是“画板 → 真页面”的适配（铺满视口、刘海安全区、固定底栏、真按钮/输入框）；
+   第三段是设计稿没画、页面必须有的少量补充（弹层、提示条、空状态），只用画板里已有的颜色；
+   第四段是设计稿 v5 的改动（入口磁贴、遥控栏 dock、底部三个 Tab），同样只用已有的颜色。 */
+:root{--font:-apple-system,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:#EEF2F6}
+h2,p{margin:0}
+
+/* ===== 一、设计稿 v4 手机画板规则（原样） ===== */
+.p{width:390px;height:844px;background:#EEF2F6;color:#14213D;font-family:var(--font);font-size:15px;line-height:1.4;position:relative;overflow:hidden;--a:#0A5BD3;--m:#56607A;--l:#D8DFE9}
+.p .hd{padding:54px 20px 12px;display:flex;justify-content:space-between;align-items:baseline}
+.p .hd b{font-size:26px}
+.p .hd span{font-size:13px;color:var(--m)}
+.p .srch{margin:0 20px;background:#fff;border:1px solid var(--l);border-radius:14px;padding:12px 14px;color:var(--m);font-size:15px}
+.p .tabs{display:flex;gap:8px;padding:14px 20px 8px}
+.p .tabs span{padding:7px 14px;border-radius:999px;background:#fff;border:1px solid var(--l);font-size:14px;color:var(--m)}
+.p .tabs .on{background:var(--a);border-color:var(--a);color:#fff;font-weight:600}
+.p .list{padding:4px 20px;display:flex;flex-direction:column;gap:10px}
+.p .it{background:#fff;border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;box-shadow:0 2px 6px rgb(42 69 112/.08)}
+.p .it b{font-size:16px;display:block}
+.p .it small{font-size:13px;color:var(--m)}
+.p .btn{background:var(--a);color:#fff;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;white-space:nowrap}
+.p .btn.gh{background:#E2ECFB;color:var(--a)}
+.p .btn.off{background:#E6EAF0;color:var(--m)}
+.p .bar{height:4px;background:#E6EAF0;border-radius:2px;margin-top:6px;overflow:hidden}
+.p .bar i{display:block;height:100%;background:var(--a)}
+.p .dock{position:absolute;left:12px;right:12px;bottom:18px;background:#14213D;color:#fff;border-radius:22px;padding:12px 14px;display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;box-shadow:0 10px 28px rgb(20 33 61/.3)}
+.p .dock small{color:#C3CAD6;font-size:12px;display:block}
+.p .dock b{font-size:15px}
+.p .dock .k{background:rgb(255 255 255/.14);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap}
+.p .dock .k.mic{background:#6DB4FF;color:#0B1220}
+.p .nowc{margin:6px 20px 4px;background:#14213D;color:#fff;border-radius:20px;padding:18px}
+.p .nowc small{color:#C3CAD6;font-size:13px}
+.p .nowc b{font-size:22px;display:block;margin:2px 0 12px}
+.p .seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.p .seg span{background:rgb(255 255 255/.14);border-radius:12px;padding:10px 0;text-align:center;font-size:14px;font-weight:600}
+.p .seg .on{background:#6DB4FF;color:#0B1220}
+.p h5{margin:14px 20px 6px;font-size:13px;color:var(--m);font-weight:600}
+.p .ops{display:flex;gap:6px}
+.p .micp{background:#0B1220;color:#F5F7FA;height:100%;--m:#C3CAD6}
+.p .micp .hd span{color:#C3CAD6}
+.p .big{margin:26px auto 0;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,#6DB4FF 0 44%,rgb(109 180 255/.28) 45% 62%,rgb(109 180 255/.12) 63% 100%);display:flex;align-items:center;justify-content:center;color:#0B1220;font-size:22px;font-weight:700}
+.p .lv{display:flex;gap:4px;justify-content:center;align-items:flex-end;height:44px;margin-top:22px}
+.p .lv i{width:6px;border-radius:3px;background:#6DB4FF}
+.p .card{margin:14px 20px 0;background:rgb(255 255 255/.10);border:1px solid rgb(255 255 255/.18);border-radius:18px;padding:14px 16px}
+.p .card .rw{display:flex;justify-content:space-between;font-size:15px}
+.p .sl{height:6px;background:rgb(255 255 255/.18);border-radius:3px;margin-top:10px;position:relative}
+.p .sl i{position:absolute;left:0;top:0;bottom:0;background:#6DB4FF;border-radius:3px}
+.p .sl u{position:absolute;top:-8px;width:22px;height:22px;border-radius:50%;background:#fff;margin-left:-11px}
+.p .tip{margin:14px 20px 0;font-size:13px;color:#C3CAD6}
+.p .stop{position:absolute;left:20px;right:20px;bottom:26px;text-align:center;background:rgb(255 255 255/.14);border-radius:999px;padding:14px;font-weight:600}
+.p .tg{display:inline-block;font-size:11.5px;font-weight:600;line-height:1.5;border-radius:6px;padding:0 6px;margin:3px 4px 0 0;white-space:nowrap}
+.p .tg.src{background:#E6EAF0;color:#56607A}.p .tg.mv{background:#E2ECFB;color:#0A5BD3}.p .tg.lrc{background:#E3F3E8;color:#137333}
+.p .tg.none{background:#fff;border:1px dashed #8C97AB;color:#56607A;padding:0 5px}
+.p .tg.rv{background:#FFF1CC;color:#8A4B00}.p .tg.bad{background:#FCE4E2;color:#B3261E}
+.p .tbar{position:absolute;left:0;right:0;bottom:0;height:66px;background:#fff;border-top:1px solid var(--l);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:10px}
+.p .tbar span{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--m);gap:1px}
+.p .tbar b{font-size:20px;line-height:1.1;font-weight:400}.p .tbar .on{color:var(--a);font-weight:600}
+.p.hb .dock{bottom:76px}
+.p .seg.s4{grid-template-columns:repeat(4,1fr)}
+.p .swr{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px}
+.p .swr i{font-style:normal;background:#6DB4FF;color:#0B1220;border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px}
+.p .seg2{display:flex;gap:8px;padding:6px 20px 8px}
+.p .seg2 span{flex:1;text-align:center;padding:9px 0;border-radius:12px;background:#fff;border:1px solid var(--l);font-size:14px;color:var(--m)}
+.p .seg2 .on{background:var(--a);border-color:var(--a);color:#fff;font-weight:600}
+.p .crumb{margin:2px 20px 6px;font-size:13px;color:var(--m)}.p .crumb b{color:var(--a);font-weight:600}
+.p .fi{background:#fff;border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;box-shadow:0 2px 6px rgb(42 69 112/.08)}
+.p .fi b{font-size:15px;display:block;font-weight:600}.p .fi small{font-size:12px;color:var(--m)}
+.p .fi .ck{width:22px;height:22px;border-radius:7px;border:2px solid #B5BFCE;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+.p .fi .ck.on{background:var(--a);border-color:var(--a)}
+.p .fi .fd{font-size:20px;color:var(--a);text-align:center}
+.p .cta{position:absolute;left:12px;right:12px;bottom:76px;background:var(--a);color:#fff;border-radius:999px;padding:13px;text-align:center;font-weight:700;font-size:15px;box-shadow:0 10px 24px rgb(10 91 211/.3)}
+.p .cand{background:#fff;border-radius:14px;padding:10px;display:grid;grid-template-columns:96px 1fr;gap:10px;box-shadow:0 2px 6px rgb(42 69 112/.08)}
+.p .th{width:96px;height:54px;border-radius:8px;background:linear-gradient(135deg,#9db8de,#d4c2e4);position:relative}
+.p .th em{position:absolute;right:3px;bottom:3px;font:600 10px var(--mono);font-style:normal;background:rgb(0 0 0/.65);color:#fff;border-radius:4px;padding:0 4px}
+.p .cand b{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600}
+.p .cand .mt{font-size:12px;color:var(--m);margin-top:3px}
+.p .cand .go{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--m)}
+.p .cand .btn{padding:5px 14px;font-size:13px}
+.p .jb{background:#fff;border-radius:14px;padding:11px 14px;box-shadow:0 2px 6px rgb(42 69 112/.08)}
+.p .jb .t1{display:flex;justify-content:space-between;align-items:baseline}
+.p .jb .t1 b{font-size:15.5px}.p .jb .t1 span{font-size:13px;font-weight:600;color:var(--a)}
+.p .jb .t1 span.bad{color:#B3261E}
+.p .jb small{font-size:12px;color:var(--m);display:block;margin-top:2px}
+.p .stg{display:flex;gap:4px;margin-top:6px;font-size:11px;color:var(--m)}
+.p .stg span{flex:1;text-align:center;border-radius:6px;background:#EDF1F6;padding:2px 0}
+.p .stg .d{background:#E3F3E8;color:#137333}.p .stg .n{background:var(--a);color:#fff;font-weight:600}
+.p .jb .acts2{display:flex;gap:8px;margin-top:8px}
+.p .center{text-align:center;padding:0 28px}
+.p .lg{width:84px;height:84px;margin:0 auto}
+.p .field{margin:0 20px;background:#fff;border:1px solid var(--l);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;font-size:15px}
+.p .field small{color:var(--m);font-size:12px;display:block}
+.p .bigb{margin:0 20px;background:var(--a);color:#fff;border-radius:999px;padding:15px;text-align:center;font-weight:700;font-size:16px}
+.p .bigb.gh{background:#E2ECFB;color:var(--a)}
+.p.dk .bigb{background:#6DB4FF;color:#0B1220}.p.dk .bigb.gh{background:rgb(255 255 255/.14);color:#F5F7FA}
+.p.dk .card.sm{padding:10px 14px;margin-top:10px}
+.p.dk .big.sm{width:150px;height:150px;margin-top:14px;font-size:19px}
+.p.dk .lv.sm{height:34px;margin-top:14px}
+.p.dk .step{display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:14px;margin:0 20px 12px}
+.p.dk .step i{font-style:normal;width:26px;height:26px;border-radius:50%;background:rgb(255 255 255/.16);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.p.dk .step small{display:block;color:#C3CAD6;font-size:12.5px}
+.p.dk .okc{margin:6px 20px 0;background:rgb(48 209 88/.14);border:1px solid rgb(48 209 88/.45);border-radius:14px;padding:10px 14px;font-size:14px;color:#8FE3A6}
+.p.dk .mut{color:#C3CAD6;font-size:13px}
+.p .cal{margin:10px 20px 0;text-align:center}
+.p .cal .num{font-size:54px;font-weight:800;font-family:var(--font)}
+.p .cal .num small{font-size:20px;font-weight:500;color:#C3CAD6}
+.p .cal .ref{font-size:13px;color:#C3CAD6}
+.p .ticks{display:flex;justify-content:space-between;font-size:11px;color:#C3CAD6;margin-top:14px}
+.p .tip2{margin:12px 20px 0;font-size:13px;color:#C3CAD6;line-height:1.5}
+.p.dk{background:#0B1220;color:#F5F7FA;--m:#C3CAD6}
+.p.dk .hd span{color:#C3CAD6}
+.p .ents{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 20px 0}
+.p .ent{background:#fff;border-radius:14px;padding:10px 10px 9px;box-shadow:0 2px 6px rgb(42 69 112/.08);display:flex;flex-direction:column;gap:1px}
+.p .ent b{font-size:17px;color:var(--a);line-height:1.2;font-weight:600}
+.p .ent span{font-size:14.5px;font-weight:600}
+.p .ent small{font-size:11.5px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p .it.rk{grid-template-columns:26px 1fr auto}
+.p .rn{font:700 17px var(--mono);color:var(--m);text-align:center}
+.p .rn.t3{color:var(--a)}
+.p .tg.out{background:#fff;border:1px dashed #8C97AB;color:#56607A;padding:0 5px}
+.p .srcl{margin:2px 20px 8px;font-size:12px;color:var(--m)}
+.p .h5r{display:flex;justify-content:space-between;align-items:center;margin:14px 20px 6px}
+.p .h5r h5{margin:0}
+.p .shuf{font-size:13.5px;font-weight:600;color:var(--a);background:#E2ECFB;border-radius:999px;padding:5px 12px}
+.p .snack{position:absolute;left:16px;right:16px;bottom:150px;background:#14213D;color:#fff;border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;font-size:14px;box-shadow:0 10px 28px rgb(20 33 61/.3)}
+.p .snack b{color:#6DB4FF}
+.p .warnbar{margin:4px 20px 2px;background:#FFF1CC;color:#8A4B00;border-radius:12px;padding:9px 12px;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.p .sec{margin:0 20px;background:#fff;border-radius:16px;box-shadow:0 2px 6px rgb(42 69 112/.08);padding:2px 14px}
+.p .row2{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #EDF1F6;font-size:14px}
+.p .row2:last-child{border-bottom:0}
+.p .row2 b{font-size:15px;display:block}
+.p .row2 small{font-size:12px;color:var(--m);display:block}
+.p .okt{color:#137333;font-weight:600;font-size:13px;white-space:nowrap}
+.p .badt{color:#B3261E;font-weight:600;font-size:13px;white-space:nowrap}
+.p .nat{color:var(--m);font-size:13px;white-space:nowrap}
+
+/* ===== 二、画板 → 真页面的适配 ===== */
+/* 画板是 390×844 的固定框；真页面铺满视口，宽屏居中最多 600px。底栏、浮条改成 fixed，并让出刘海/底部横条安全区 */
+.p{--side:max(0px,calc((100vw - 600px)/2));--sb:env(safe-area-inset-bottom,0px);
+  width:100%;max-width:600px;height:auto;min-height:100vh;min-height:100dvh;margin:0 auto;overflow:visible;
+  padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.p.dk{min-height:100vh;min-height:100dvh}
+/* 画板 54px 顶边含 iOS 状态栏；浏览器里状态栏不在视口内，改成 18px + 刘海安全区 */
+.p .hd{padding-top:calc(18px + env(safe-area-inset-top,0px));gap:12px}
+.p .hd b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p .hd span{white-space:nowrap}
+.p .tbar{position:fixed;left:var(--side);right:var(--side);height:calc(66px + var(--sb));padding-bottom:calc(10px + var(--sb));z-index:10}
+.p .dock{position:fixed;left:calc(var(--side) + 12px);right:calc(var(--side) + 12px);bottom:calc(18px + var(--sb));z-index:9}
+.p.hb .dock{bottom:calc(76px + var(--sb))}
+.p .dock>div{min-width:0}
+.p .dock b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p .cta{position:fixed;left:calc(var(--side) + 12px);right:calc(var(--side) + 12px);bottom:calc(76px + var(--sb));z-index:9}
+.p .snack{position:fixed;left:calc(var(--side) + 16px);right:calc(var(--side) + 16px);bottom:calc(150px + var(--sb));z-index:30;gap:12px;align-items:center}
+.p .stop{position:fixed;left:calc(var(--side) + 20px);right:calc(var(--side) + 20px);bottom:calc(26px + var(--sb))}
+/* 可点的元素：画板里是 span，这里保留标签和类名，只补指针和按下反馈 */
+.p [role=button]{cursor:pointer;user-select:none;-webkit-user-select:none}
+.p [role=button]:active{opacity:.7}
+.p [role=button].dis,.p .dis{opacity:.45;pointer-events:none}
+.p .tbar [role=button]:active{opacity:1;background:#F3F6FA}
+/* 画板里 .bigb 是 div；这里用 span 当按钮，补块级 */
+.p span.bigb{display:block}
+/* 长歌名、长昵称：列表里换行，单行处截断 */
+.p .it>div,.p .fi>div,.p .cand>div,.p .jb .t1 b{min-width:0}
+.p .it b,.p .it small,.p .fi b,.p .fi small,.p .jb .t1 b,.p .jb small,.p .nowc b,.p .row2 b{word-break:break-word;overflow-wrap:anywhere}
+.p .jb .t1{gap:10px}.p .jb .t1 span{white-space:nowrap}
+.p .cand b{word-break:break-word;overflow-wrap:anywhere}
+/* 输入框：画板里 .srch / .field 是静态框；真输入框字号 16px，避免 iPhone 聚焦时自动放大 */
+.p input.srch{display:block;width:calc(100% - 40px);font:inherit;font-size:16px;color:#14213D;outline:none;-webkit-appearance:none;appearance:none}
+.p input.srch::placeholder{color:var(--m)}
+.p .field input{display:block;width:100%;border:0;padding:0;margin-top:2px;background:none;font:inherit;font-size:16px;color:#14213D;outline:none}
+/* 滑杆：画板的 .sl 轨道不变，上面叠一层透明的原生 range 接手势 */
+.p .sl input{position:absolute;left:-11px;right:-11px;top:-14px;bottom:-14px;width:calc(100% + 22px);height:34px;margin:0;opacity:0;cursor:pointer}
+.p .seg span,.p .seg2 span,.p .tabs span{cursor:pointer}
+.p .tabs{overflow-x:auto;scrollbar-width:none}.p .tabs::-webkit-scrollbar{display:none}
+.p .tabs span{white-space:nowrap;flex:none}
+.p .pad{height:calc(100px + var(--sb))}
+.p.hb .pad{height:calc(var(--sb) + 76px + var(--dockh,132px) + 28px)}   /* dock 的实际高度由 app.js 量出来写进 --dockh */
+
+/* ===== 三、设计稿没画、页面必须有的补充（只用画板里已有的颜色） ===== */
+/* 底部弹层：确认、改名、单曲设置、选版本 */
+.p .mask{position:fixed;top:0;right:0;bottom:0;left:0;background:rgb(20 33 61/.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.p .sh{background:#EEF2F6;color:#14213D;width:100%;max-width:600px;border-radius:22px 22px 0 0;padding:20px 0 calc(20px + var(--sb));max-height:86vh;max-height:86dvh;overflow:auto;-webkit-overflow-scrolling:touch}
+.p .sh h3{margin:0 20px 6px;font-size:19px;word-break:break-word;overflow-wrap:anywhere}
+.p .sh .tip2{color:#56607A}
+.p .sh .sec{margin-top:10px}
+.p .sh .seg2{padding:6px 20px}
+/* 空状态、加载中 */
+.p .empty{margin:22px 20px;text-align:center;color:var(--m);font-size:14px;line-height:1.6}
+.p.dk .empty{color:#C3CAD6}
+/* 撤销条里的错误提示 */
+.p .snack.err b{color:#FFB4AB}
+.p .warnbar b{flex:none;white-space:nowrap;align-self:center}
+.p .warnbar span{min-width:0;word-break:break-word;overflow-wrap:anywhere}
+.p .snack span{min-width:0;word-break:break-word;overflow-wrap:anywhere}
+/* 开关（正在唱卡片里的“歌词”）关闭态 */
+.p .swr i.off{background:rgb(255 255 255/.14);color:#F5F7FA}
+.p .swr i{cursor:pointer}
+/* 落地页昵称框编辑态、在线点 */
+.p .field{align-items:center}.p .field>div{min-width:0;flex:1}
+.p .offt{color:#B3261E;font-weight:600}
+/* 文件列表里非音视频文件、已选数量为 0 的入库按钮 */
+.p .cta.dis{background:#8C97AB;box-shadow:none}
+
+/* 列表间距 8px 的变体（原来写在行内 style） */
+.p .list.g8{gap:8px}
+/* 旧版 iOS Safari（14.0 及以下）不支持 flex 容器的 gap：启动时检测，不支持就给 <html> 加 nofg，用子元素外边距代替。
+   grid 的 gap 从 Safari 12 起就支持，不用回退。 */
+.nofg .p .list>*+*{margin-top:10px}
+.nofg .p .list.g8>*+*{margin-top:8px}
+.nofg .p .tabs>*+*,.nofg .p .seg2>*+*,.nofg .p .acts2>*+*,.nofg .p .warnbar>*+*{margin-left:8px}
+.nofg .p .ops>*+*{margin-left:6px}
+.nofg .p .lv>*+*,.nofg .p .stg>*+*{margin-left:4px}
+.nofg .p .row2>*+*,.nofg .p .jb .t1>*+*{margin-left:10px}
+.nofg .p .hd>*+*,.nofg .p .snack>*+*{margin-left:12px}
+.nofg .p .tbar span>*+*,.nofg .p .ent>*+*{margin-top:1px}
+
+/* ===== 四、设计稿 v5：入口磁贴、遥控栏 dock ===== */
+/* 入口磁贴：3×2，浅蓝底圆 + 强调色线条图标 */
+.p .ent{padding:12px 10px;gap:0;cursor:pointer;user-select:none;-webkit-user-select:none}
+.p .ent:active{opacity:.7}
+.p .ent span{font-size:14px;font-weight:600}
+.p .ent .ic{width:30px;height:30px;border-radius:50%;background:#E2ECFB;padding:6px;margin-bottom:6px;fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* 遥控栏：深色 dock 扩成两行（第一行：正在唱 / 已点 N / 当麦；第二行：五个圆键） */
+.p .dock{display:block}
+.p .dock .r1{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center}
+.p .dock .r1>div{min-width:0}
+.p .dock .r2{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px;border-top:1px solid rgb(255 255 255/.14);padding-top:10px}
+.p .dock .r2>span{text-align:center;font-size:12px;color:#C3CAD6;min-width:0}
+.p .dock .r2 i{display:grid;place-items:center;width:40px;height:40px;margin:0 auto 3px;border-radius:50%;background:rgb(255 255 255/.12);color:#fff;font:600 15px var(--font)}
+.p .dock .r2 i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.p .dock .r2 .on i{background:#6DB4FF;color:#0B1220}
+.p .dock .r2 em{display:block;font-style:normal;white-space:nowrap}
+.p .dock .card{margin:0 0 10px;padding:10px 14px}
+/* 提示条：让到 dock 上面去 */
+.p.hb .snack{bottom:calc(var(--sb) + 88px + var(--dockh,56px))}
+.nofg .p .dock .r1>*+*{margin-left:10px}
+/* 网盘添加弹层：Cookie 多行框、弹层内的错误条（红字红底沿用 .tg.bad 的颜色）、“百度 · 稍后支持”不可选 */
+.p .field textarea{display:block;width:100%;min-height:96px;border:0;padding:0;margin-top:2px;background:none;font:inherit;font-size:16px;line-height:1.35;color:#14213D;outline:none;resize:none;word-break:break-all}
+.p .it small.okt{color:#137333;font-weight:600}.p .it small.badt{color:#B3261E;font-weight:600}
+.p .hd span.okt{color:#137333}.p .hd span.badt{color:#B3261E}
+.p .errbar{margin:10px 20px 0;background:#FCE4E2;color:#B3261E;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.5;word-break:break-word;overflow-wrap:anywhere}
+
+/* ===== v6：麦克风页的“打开 / 暂不支持”圆圈与下载行 ===== */
+.p.dk a.big.sm,.p.dk .big.sm.go{text-decoration:none;line-height:1.3;text-align:center;cursor:pointer;font-size:16px}
+.p.dk .big.sm:not(.go){line-height:1.3;text-align:center}
+.p.dk .big.sm.off{background:radial-gradient(circle,#26324A 0 44%,rgb(38 50 74/.5) 45% 62%,rgb(38 50 74/.25) 63% 100%);color:#C3CAD6}
+.p.dk p.mut.center{margin:12px 0 0;line-height:1.55}
+.p.dk a.card.sm{display:block;color:inherit;text-decoration:none}
+.p.dk .card.sm .ac{color:#6DB4FF}
+.p.dk .card.sm.off{opacity:.8}.p.dk .card.sm.off .mut{font-size:13px}
+.p a.row2{color:inherit;text-decoration:none;border-bottom:0}
+.p.dk a.card.sm{margin-top:16px}
+
+/* ===== v6：麦动曲库（HD 小标签、榜单小封面、歌星头像） ===== */
+.p .it b .tg.hd{margin:0 0 0 6px;padding:0 4px;font-size:10.5px;line-height:1.4;vertical-align:2px;background:none;border:1px solid #8C97AB;color:#56607A;border-radius:4px}
+.p .tabs span img{width:22px;height:22px;border-radius:6px;object-fit:cover;vertical-align:-6px;margin-right:6px;background:#E6EAF0}
+.p .tabs span.on img{background:rgb(255 255 255/.25)}
+.p .it.sg{grid-template-columns:44px 1fr auto}
+.p .av{position:relative;width:44px;height:44px;border-radius:50%;background:#E2ECFB;color:var(--a);font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.p .av img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+
+/* 与电视和扫码点歌页共用蓝色焦点和半透明表面。 */
+.p.dk {
+  --glass:#ffffff1a; --edge:#ffffff38; --accent:#85c5ff; --on:#0b1220;
+  background:linear-gradient(145deg,#2f5d92,#0b1220 54%,#1f6f6b);
+}
+.p.dk.light {
+  --glass:#ffffff99; --edge:#ffffffe6; --accent:#0a5bd3; --on:white; --m:#475674;
+  background:linear-gradient(145deg,#b7d3f5,#dde5ee 54%,#f6dcc9); color:#14213d;
+}
+.p.dk .card,.p.dk #micTheme,.p.dk .bigb.gh {
+  border:1px solid var(--edge);background:var(--glass);color:inherit;
+  box-shadow:inset 0 1px #ffffff38,0 8px 26px #001c4310;
+}
+.p.dk #micTheme {font:inherit;font-size:14px;font-weight:600;border-radius:22px;min-width:56px;height:40px}
+.p.dk .hd {align-items:center;gap:8px}
+.p.dk .hd span {margin-left:auto}
+.p.dk .tip,.p.dk .tip2,.p.dk .ticks,.p.dk .cal .ref,.p.dk .cal .num small,
+.p.dk .mut,.p.dk .hd span,.p.dk .empty,.p.dk .step small {color:var(--m)}
+.p.dk .card.sm .ac {color:var(--accent)}
+.p.dk .bigb:not(.gh),.p.dk .lv i,.p.dk .sl i {background:var(--accent);color:var(--on)}
+.p.dk .big.sm:not(.off) {
+  background:radial-gradient(circle,var(--accent) 0 44%,#6db4ff47 45% 62%,#6db4ff1f 63% 100%);color:var(--on);
+}
+.p.dk.light .big.sm.off {background:radial-gradient(circle,#e6efff 0 44%,#ffffff70 45% 62%,#ffffff24 63% 100%);color:var(--m)}
+.p.dk.light .sl {background:#35537430}
+.p.dk.light .sl u {border:3px solid var(--accent)}
+.p.dk.light .okc {color:#137347}

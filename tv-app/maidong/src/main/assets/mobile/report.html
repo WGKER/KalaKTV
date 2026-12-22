@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b12">
+  <title>KalaKTV 报告问题</title>
+  <link rel="stylesheet" href="/mobile/app.css">
+  <link rel="stylesheet" href="/mobile/logo.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark"><img src="/res/drawable-nodpi/ktv_logo.png" alt="KalaKTV"></div>
+        <div><h1>Kala<em>KTV</em></h1><p>报告问题</p></div>
+      </div>
+    </header>
+    <main class="report-page">
+      <article class="glass-card report-card">
+        <label for="description"><b>出了什么问题？</b></label>
+        <textarea id="description" rows="4" maxlength="2000" placeholder="在做什么时出的问题、看到了什么"></textarea>
+      </article>
+      <article class="glass-card report-card">
+        <label for="content"><b>将要提交的全部内容</b></label>
+        <p>提交后在 GitHub 上公开，请先看一遍。地址、设备号、歌名等已尽量抹掉，你自己写的描述会原样提交。</p>
+        <textarea id="content" rows="14" readonly>正在读取电视上的日志…</textarea>
+      </article>
+      <div class="report-actions">
+        <button id="copy" type="button" disabled>复制全部</button>
+        <button id="submit" type="button" disabled>去 GitHub 提交</button>
+      </div>
+      <p id="hint" class="report-hint" role="status"></p>
+      <a id="githubLink" class="report-link hidden">打开 GitHub 建单页</a>
+    </main>
+  </div>
+  <script src="/mobile/report.js"></script>
+</body>
+</html>

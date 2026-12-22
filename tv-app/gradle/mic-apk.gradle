@@ -1,0 +1,51 @@
+// 公开仓库版本：手机麦安装包用预先编译好的 APK，不从源码构建。
+// 把它放在 tv-app/prebuilt/kalaktv-mic.apk（见该目录的 README）。没有时给警告，照常构建出不带安装包的电视包。
+def micApkFile = rootProject.file('prebuilt/kalaktv-mic.apk')
+def micVersion = new Properties()
+rootProject.file('prebuilt/mic-version.properties').withInputStream { micVersion.load(it) }
+
+abstract class EmbedMicApk extends DefaultTask {
+    @InputFiles abstract ConfigurableFileCollection getApk()
+    @Input abstract Property<String> getExpectedCode()
+    @Input abstract Property<String> getAapt2()
+    @OutputDirectory abstract DirectoryProperty getOutputDir()
+
+    @TaskAction void run() {
+        def out = outputDir.get().asFile
+        project.delete(out)
+        out.mkdirs()
+        def src = apk.files.find { it.isFile() }
+        if (src == null) {
+            logger.warn("警告：没找到 prebuilt/kalaktv-mic.apk，这次的电视包不带手机麦安装包（下载方法见 prebuilt/README.md）")
+            return
+        }
+        if (!new File(aapt2.get()).exists()) throw new GradleException("没找到 aapt2（Android SDK 的 build-tools），没法核对麦克风包版本")
+        def badging = [aapt2.get(), 'dump', 'badging', src.path].execute().text
+        def m = badging =~ /package: name='([^']+)' versionCode='(\d+)'/
+        if (!m.find()) throw new GradleException("读不出麦克风包的包名和版本：${src}")
+        if (m.group(1) != 'com.kalaktv.mic') throw new GradleException("麦克风包的包名是 ${m.group(1)}，应为 com.kalaktv.mic")
+        if (m.group(2) != expectedCode.get()) {
+            throw new GradleException("麦克风包 versionCode=${m.group(2)}，这份源码需要 ${expectedCode.get()}：请下载匹配的版本，或先把它移走")
+        }
+        def dir = new File(out, 'mic')
+        dir.mkdirs()
+        java.nio.file.Files.copy(src.toPath(), new File(dir, 'kalaktv-mic.apk').toPath())
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def sdk = androidComponents.sdkComponents.sdkDirectory.get().asFile
+        // 按版本号数值取最新的、确实有 aapt2 的 build-tools
+        def verKey = { String n -> n.split(/[^0-9]+/).findAll { it }.collect { it.toInteger() } }
+        def bt = (new File(sdk, 'build-tools').listFiles() ?: [] as File[]).findAll { new File(it, 'aapt2').exists() }
+            .max { a, b -> [verKey(a.name), verKey(b.name)].transpose().findResult { x, y -> x <=> y ?: null } ?: (verKey(a.name).size() <=> verKey(b.name).size()) }
+        def t = tasks.register("embedMicApk${variant.name.capitalize()}", EmbedMicApk) {
+            apk.from(micApkFile)
+            expectedCode.set(micVersion.getProperty('versionCode'))
+            aapt2.set(bt ? new File(bt, 'aapt2').path : '')
+            outputDir.set(layout.buildDirectory.dir("generated/micApk/${variant.name}"))
+        }
+        variant.sources.assets.addGeneratedSourceDirectory(t, { it.outputDir })
+    }
+}

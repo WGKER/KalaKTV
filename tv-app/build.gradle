@@ -1,0 +1,6 @@
+plugins {
+    id 'com.android.application' version '9.4.0' apply false
+}
+
+// 无参数时只构建麦动 Local，旧 Kala 可通过 :app 单独构建。
+defaultTasks ':maidong:assembleDebug'

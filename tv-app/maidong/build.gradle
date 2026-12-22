@@ -1,0 +1,74 @@
+plugins { id 'com.android.application' }
+// 沿用麦动队列和本地播放，网盘直链与 NAS 多声道复用 Kala 网络播放器。
+def kala = rootProject.file('app/src/main')
+// 从旧模块选择现有源码，不引入旧 Activity、房间服务、数据库和设置页。
+def mediaSources = tasks.register('mediaSources', Sync) {
+    from(new File(kala, 'java/com/kalaktv/tv')) {
+        include 'local/MicApkSource.kt'
+        include 'ui/Kit.kt', 'ui/SheenDrawable.kt'
+        include 'play/*.kt', 'audio/**/*.kt', 'gate/GateRenderersFactory.kt'
+        include 'net/Api.kt', 'net/Models.kt', 'net/ServerConfig.kt'
+        include 'pan/*PanDrive.kt', 'pan/PanCore.kt', 'pan/PanPaging.kt', 'pan/PanTransfers.kt',
+                'pan/PanSongIndex.kt', 'pan/NaturalOrder.kt', 'pan/PanSongName.kt', 'pan/PanQrPoller.kt', 'pan/PanStreamType.kt'
+    }
+    into layout.buildDirectory.dir('generated/mediaSources')
+}
+// 与 Kala 主应用共用启动图标及电视桌面横幅。
+def brandResources = tasks.register('brandResources', Sync) {
+    from(new File(kala, 'res')) {
+        include 'drawable/ic_launcher_background.xml', 'drawable/ic_launcher_foreground.xml', 'drawable-xhdpi/banner.png'
+        rename { "kala_" + it }
+    }
+    into layout.buildDirectory.dir('generated/brandResources')
+}
+android {
+    namespace = 'com.local.ktv'
+    compileSdk = 37
+    defaultConfig {
+        applicationId = 'com.kalaktv.maidong'
+        minSdk = 26
+        targetSdk = 26
+        versionCode = 67
+        versionName = '1.11.1'
+        // 更新、热更新脚本和“报告问题”都指向这个仓库。
+        buildConfigField 'String', 'GITHUB_REPO', '"riowang88/KalaKTV"'
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+    }
+    sourceSets {
+        main {
+            kotlin.srcDir layout.buildDirectory.dir('generated/mediaSources').get().asFile
+            kotlin.srcDirs new File(kala, 'java/com/kalaktv/tv/mic'), new File(kala, 'java/com/kalaktv/tv/local/signal')
+            res.srcDir layout.buildDirectory.dir('generated/brandResources').get().asFile
+            assets.srcDir new File(kala, 'assets')
+        }
+        test.kotlin.srcDir rootProject.file('app/src/test/java/com/kalaktv/tv/mic')
+    }
+    externalNativeBuild { cmake { path = new File(kala, 'cpp/CMakeLists.txt'); version = '3.22.1' } }
+    buildFeatures { buildConfig = true }
+    // 与原接收端一致，JVM 上允许 Android 日志空桩，JSON 使用下方真实实现。
+    testOptions { unitTests.returnDefaultValues = true }
+    androidResources {
+        ignoreAssetsPatterns.addAll(['gate', 'pan.html'])
+        noCompress 'apk','ts','mp3','mp4','aac','m4a','flac','wav'
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+tasks.named('preBuild') { dependsOn mediaSources, brandResources }
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.11.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.11.1'
+    implementation 'io.github.biezhi:TinyPinyin:2.0.3.RELEASE'
+    implementation files('libs/original-ijk-runtime.jar')
+    implementation 'androidx.core:core:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.zxing:core:3.5.3'
+    implementation 'com.liulishuo.okdownload:okdownload:1.0.7'
+    implementation 'com.squareup.okhttp3:okhttp:5.5.0'
+    implementation 'io.github.webrtc-sdk:android:150.7871.10'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20260814'
+}
+apply from: rootProject.file('gradle/mic-apk.gradle')
