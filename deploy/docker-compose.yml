@@ -1,0 +1,129 @@
+# KalaKTV 服务端（NAS 上跑）：只拉 Docker Hub 上的现成镜像，不在本机构建。
+#   docker compose pull && docker compose up -d
+# 变量都在同目录的 .env（照 .env.example 填），步骤见同目录的 README.md。
+# HTTPS（Caddy，手机网页麦克风需要）：`docker compose --profile https up -d`，需要 .env 里的 KTV_DOMAIN、DNS_API_TOKEN。
+
+x-common: &common
+  restart: unless-stopped
+
+services:
+  server:
+    <<: *common
+    image: ${SERVER_IMAGE:-rio22/home-ktv-server:latest}
+    ports:
+      - "${SERVER_PORT:-8000}:8000"
+      # 自签 HTTPS（iPhone 网页麦克风）。端口映射固定 8443；改端口要同时改这一行和 .env 的 SELF_SIGNED_PORT，
+      # 写 SELF_SIGNED_PORT=0 只是不开监听（这行留着无害）
+      - "8443:8443"
+    environment:
+      DATA_DIR: /data
+      INBOX_DIR: /inbox
+      WORKER_TOKEN: ${WORKER_TOKEN:?请在 .env 里设置 WORKER_TOKEN}
+      OPENLIST_URL: ${OPENLIST_URL:-http://openlist:5244}
+      OPENLIST_TOKEN: ${OPENLIST_TOKEN:-}
+      OPENLIST_USERNAME: ${OPENLIST_USERNAME:-}
+      OPENLIST_PASSWORD: ${OPENLIST_PASSWORD:-${OPENLIST_ADMIN_PASSWORD:-}}
+      OPENLIST_INBOX_PATH: ${OPENLIST_INBOX_PATH:-/inbox}
+      OPENLIST_INBOX_ROOT: /mnt/inbox
+      OPENLIST_PUBLIC_URL: ${OPENLIST_PUBLIC_URL:-}
+      NETDISK_CHECK_TIMEOUT_S: ${NETDISK_CHECK_TIMEOUT_S:-8}
+      INGEST_ALLOWED_HOSTS: ${INGEST_ALLOWED_HOSTS:-bilibili.com,b23.tv,bili2233.cn,youtube.com,youtu.be}
+      INBOX_SETTLE_S: ${INBOX_SETTLE_S:-10}
+      YTDLP_COOKIES_FILE: ${YTDLP_COOKIES_FILE:-}
+      SEARCH_SOURCES: ${SEARCH_SOURCES:-bilibili,youtube}
+      SEARCH_SUFFIX: ${SEARCH_SUFFIX:-KTV}
+      CHART_IDS: ${CHART_IDS:-19723756,3778678}
+      CHART_INTERVAL_H: ${CHART_INTERVAL_H:-24}
+      CHART_MAX_ITEMS: ${CHART_MAX_ITEMS:-20}
+      JOB_TIMEOUT_S: ${JOB_TIMEOUT_S:-120}
+      JOB_MAX_ATTEMPTS: ${JOB_MAX_ATTEMPTS:-3}
+      INBOX_ORDER: ${INBOX_ORDER:-artist-title}
+      MD_MAIDONG_ENABLED: ${MD_MAIDONG_ENABLED:-0}
+      MD_MAIDONG_SYNC_INTERVAL_H: ${MD_MAIDONG_SYNC_INTERVAL_H:-24}
+      MD_MAIDONG_RESOLUTION: ${MD_MAIDONG_RESOLUTION:-720}
+      # 手机麦克风：/api/config 据此告诉手机页 HTTPS / 局域网地址（都可留空）
+      KTV_DOMAIN: ${KTV_DOMAIN:-}
+      HTTPS_PORT: ${HTTPS_PORT:-443}
+      PUBLIC_LAN_URL: ${PUBLIC_LAN_URL:-}
+      SELF_SIGNED_PORT: ${SELF_SIGNED_PORT:-8443}
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ${DATA_PATH:-./data}:/data
+      - ${INBOX_PATH:-./inbox}:/inbox
+      - ${COOKIES_DIR:-./cookies}:/cookies:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u;u.urlopen('http://127.0.0.1:8000/health',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    <<: *common
+    image: ${WORKER_IMAGE:-rio22/home-ktv-worker:latest}
+    depends_on:
+      server:
+        condition: service_healthy
+    environment:
+      WORKER_SERVER: http://server:8000
+      WORKER_TOKEN: ${WORKER_TOKEN:?请在 .env 里设置 WORKER_TOKEN}
+      WORKER_ID: ${WORKER_ID:-compose-worker}
+      YTDLP_COOKIES_FILE: ${YTDLP_COOKIES_FILE:-}
+      SEPARATOR_MODEL: ${SEPARATOR_MODEL:-UVR-MDX-NET-Inst_HQ_3.onnx}
+      SEPARATOR_DEVICE: ${SEPARATOR_DEVICE:-auto}
+      AUDIO_LAYOUT: ${AUDIO_LAYOUT:-4.0}
+      AUDIO_BITRATE: ${AUDIO_BITRATE:-256k}
+    volumes:
+      - ${WORKER_WORK_PATH:-./worker-work}:/work
+      - ${MODEL_PATH:-./models}:/models
+      - ${COOKIES_DIR:-./cookies}:/cookies:ro
+
+  openlist:
+    image: openlistteam/openlist:latest
+    restart: unless-stopped
+    # OpenList 4.1 起默认以非 root 用户运行，对 bind mount 进来的数据目录常常没有写权限而反复重启；
+    # 默认用 root，NAS 上可在 .env 里把 OPENLIST_USER 设成数据目录属主的 uid:gid
+    user: "${OPENLIST_USER:-0:0}"
+    ports:
+      - "${OPENLIST_PORT:-5244}:5244"
+    environment:
+      UMASK: "022"
+      TZ: ${TZ:-Asia/Shanghai}
+      OPENLIST_ADMIN_PASSWORD: ${OPENLIST_ADMIN_PASSWORD:-}
+    volumes:
+      - ${OPENLIST_DATA_PATH:-./openlist-data}:/opt/openlist/data
+      - ${INBOX_PATH:-./inbox}:/mnt/inbox
+
+  caddy:
+    profiles: ["https"]   # 不启用 https profile 就不启动；没配域名也能正常 up
+    # DNS-01 需要带 DNS 提供商插件的镜像；目前只支持 Cloudflare
+    image: ${CADDY_IMAGE:-rio22/home-ktv-caddy:latest}
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "${HTTPS_PORT:-443}:443"
+    environment:
+      # 这里不能写 ${VAR:?}：compose 解析整个文件时连没启用的 profile 也会校验，没配域名的人连 `up -d` 都会失败。
+      # 必填检查放到下面的 command 里，只在真启动 caddy 时生效。
+      KTV_DOMAIN: ${KTV_DOMAIN:-}
+      DNS_API_TOKEN: ${DNS_API_TOKEN:-}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ${CADDY_DATA_PATH:-./caddy-data}:/data
+    command:
+      - sh
+      - -c
+      - |
+        if [ -z "$$KTV_DOMAIN" ] || [ -z "$$DNS_API_TOKEN" ]; then
+          echo "请在 .env 里设置 KTV_DOMAIN 和 DNS_API_TOKEN（没有域名就不要启用 https profile，iPhone 走自签 8443）" >&2
+          exit 1
+        fi
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+
+# 显式指定网段：机器上 compose 栈多了以后 Docker 默认网段池会用完（报 "could not find an available ... address pool"）。
+# 与现有网络冲突时在 .env 里改 KTV_SUBNET。
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${KTV_SUBNET:-10.88.77.0/24}
