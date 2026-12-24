@@ -2,65 +2,44 @@
 
 服务端是可选的。不装它，电视照样能唱本地歌和网盘歌；装了以后，可以把歌放在 NAS 上，电视搜歌时会多出「NAS」这一路来源。
 
-服务端的源码没有公开，这里只提供编译好的镜像和部署文件。镜像目前只有 x86-64（amd64）版本，ARM 芯片的 NAS 用不了。
+服务端的源码没有公开，这里只提供编译好的镜像和一份配置文件。镜像目前只有 x86-64（amd64）版本，ARM 芯片的 NAS 用不了。
 
 ## 需要什么
 
-- 一台 x86-64 芯片、能跑 Docker 和 Docker Compose 的 NAS 或电脑，和电视在同一个局域网
-- 能用 SSH 登录它
+- 一台 x86-64 芯片、能跑 Docker Compose 的 NAS，和电视在同一个局域网
+- NAS 自带的 Docker 管理界面（群晖是 Container Manager，其他品牌叫法不同，都有「用 Compose 文件建项目」的功能）
 
-## 步骤
+不需要 SSH，也不需要别的配置文件。
 
-1. 建一个目录，把本目录的两个文件下载进去：
+## 步骤（以群晖为例）
 
-   ```sh
-   mkdir -p /volume1/docker/kalaktv && cd /volume1/docker/kalaktv
-   curl -LO https://raw.githubusercontent.com/riowang88/KalaKTV/main/deploy/docker-compose.yml
-   curl -LO https://raw.githubusercontent.com/riowang88/KalaKTV/main/deploy/.env.example
-   ```
+1. 下载本目录的 [docker-compose.yml](docker-compose.yml)。
+2. 在 File Station 里建一个文件夹，例如 `docker/kalaktv`，把这个文件传进去，再在里面建一个空文件夹 `inbox`。
+3. 打开 Container Manager →「项目」→「新增」，路径选刚才的文件夹。它会提示文件夹里已有 docker-compose.yml，选「使用现有的」。
+4. 在出现的编辑框里改标了【改】的地方，一共三处，后两处多数人不用动：
 
-2. 先把数据目录建出来，这样它们属于你自己的用户：
+   | 位置 | 改什么 | 什么时候要改 |
+   |---|---|---|
+   | 【改 1】口令 | 换成一串自己的字符 | 建议都改 |
+   | 【改 2】端口 | 默认 8000 | 8000 被别的服务占用时 |
+   | 【改 3】加歌文件夹 | 默认是项目文件夹里的 `inbox` | 想把歌放在别处时 |
 
-   ```sh
-   mkdir -p data inbox models cookies worker-work openlist-data
-   ```
+5. 一路「下一步」到「完成」。日志最后出现 `Exit Code: 0`，项目状态变绿，就启动好了。
+6. 用浏览器打开 `http://NAS的IP:8000/health`，看到 `{"ok":true}` 说明服务通了。
 
-3. 准备 `.env`，填一个随机口令：
-
-   ```sh
-   cp .env.example .env
-   sed -i "s/^WORKER_TOKEN=.*/WORKER_TOKEN=$(openssl rand -hex 24)/" .env
-   ```
-
-4. 群晖等 NAS 上，把 `OPENLIST_USER` 改成你自己的用户编号和组编号，否则 OpenList 对数据目录没有写权限，会反复重启：
-
-   ```sh
-   id -u; id -g            # 例如输出 1026 和 100
-   sed -i 's/^OPENLIST_USER=.*/OPENLIST_USER=1026:100/' .env
-   ```
-
-5. 启动：
-
-   ```sh
-   docker compose pull
-   docker compose up -d
-   docker compose ps                       # server 一行应显示 healthy
-   curl -s http://127.0.0.1:8000/health    # 返回 {"ok":true}
-   ```
+其他品牌的 NAS 没有「选文件夹」这一步的，新建 Compose 项目后把文件内容整个贴进去，`inbox` 一行改成 NAS 上实际的文件夹路径。
 
 ## 常见情况
 
 | 情况 | 处理 |
 |---|---|
-| `docker compose pull` 报 `EOF`、超时 | 国内网络连 Docker Hub 经常中断。先给 Docker 配镜像加速或代理，再重试 |
-| 8000 或 5244 端口已被占用 | 在 `.env` 里改 `SERVER_PORT`、`OPENLIST_PORT`。电视上填的端口跟着改 |
-| 8443 端口已被占用 | 改 `docker-compose.yml` 里 `"8443:8443"` 冒号左边的数字 |
-| 启动时报 `could not find an available ... address pool` | 在 `.env` 里设 `KTV_SUBNET`，换一个没用过的网段 |
-| openlist 容器反复重启 | 见上面第 4 步 |
+| 拉取镜像报 `EOF`、超时 | 国内网络连 Docker Hub 经常中断。先给 Docker 配镜像加速或代理，再重试 |
+| 报 `could not find an available ... address pool` | NAS 上 Docker 项目很多时会遇到。按文件末尾的说明，去掉最后四行开头的 `#` |
+| 8000 端口已被占用 | 改【改 2】，电视上填的端口跟着改 |
 
 ## 加歌
 
-把视频文件放进 `inbox` 目录，文件名写成 `歌手 - 歌名.mp4`（mkv 等常见格式也可以）。服务端自动入库，处理完后 `inbox` 里的文件会被收走。
+把视频文件放进 `inbox` 文件夹，文件名写成 `歌手 - 歌名.mp4`（mkv 等常见格式也可以）。服务端自动入库，处理完后 `inbox` 里的文件会被收走。
 
 原唱和伴奏分别放在两条音轨里的文件直接可用，播放时能切换原伴唱。
 
@@ -74,5 +53,7 @@
 ## 注意
 
 - 服务端没有密码，任何能访问这个端口的人都能操作。只在自家局域网里用，不要把端口映射到公网。
-- 官方曲库默认关闭，见 `.env.example` 里的说明。
+- 官方曲库默认关闭，只用你自己放进来的歌。
+- 曲库数据存在 Docker 管理的卷里。删除项目时如果连卷一起删，曲库也就没了。
+- 这份配置不含服务端的「网盘找歌」功能和 HTTPS。
 - 镜像名里的 `home-ktv` 是这个项目早期的名字。
